@@ -87,4 +87,9 @@ Order, top to bottom:
 - 184 updates pending on ubuntu-srv (do later).
 
 ### Next
-- Phase 7: Wireshark.
+## Phase 7: Wireshark (started)
+- Wireshark installed on Windows; capture taken on pfSense LAN (em1) and opened on Windows.
+- Filter used: ip.addr == 10.20.20.10
+- Observed: ping request/reply (TTL 64 -> 63, one hop through pfSense).
+- Observed: port 22 shows SYN, SYN/ACK, ACK and an OpenSSH banner (allowed).
+- Observed: port 3389 shows repeated SYN retransmissions with no reply (blocked, silent drop).
