@@ -78,3 +78,12 @@
 ### ubuntu-srv console stops showing typed text
 - Symptom: after some time, typed commands are not displayed (they still run).
 - Workaround: press Ctrl+L, or work over SSH from the client VM.
+
+### Suricata warning about offloading
+- Symptom: yellow warning on the Suricata interface page.
+- Fix: System > Advanced > Networking, tick the three "Disable hardware ... offload" boxes, reboot.
+- Check: suricata.log shows "assuming checksum offloading is NOT used".
+
+### nmap command typos
+- "nmap -sS 1-200 ..." (missing -p) and "-P" instead of "-p" made nmap treat 1-200 as a hostname.
+- "-sS" needs sudo.

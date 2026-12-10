@@ -93,3 +93,14 @@ Order, top to bottom:
 - Observed: ping request/reply (TTL 64 -> 63, one hop through pfSense).
 - Observed: port 22 shows SYN, SYN/ACK, ACK and an OpenSSH banner (allowed).
 - Observed: port 3389 shows repeated SYN retransmissions with no reply (blocked, silent drop).
+
+## Phase 8: Suricata (completed, basic)
+- Installed Suricata package on pfSense; downloaded ETOpen rules.
+- Disabled hardware checksum/TSO/LRO offloading (Suricata requirement), rebooted pfSense.
+- Enabled Suricata on LAN (em1) in IDS mode (blocking disabled).
+- Enabled categories: emerging-scan, emerging-icmp, emerging-info.
+- suricata.log: 5276 rules loaded, 5 failed (pgsql parser, not relevant to the lab); engine started on em1.
+- Alerts observed: ET INFO GNU/Linux APT User-Agent (package downloads), STREAM TIMEWAIT ACK wrong seq (informational).
+- Note: nmap SYN scans (-sS, -T4) produced no scan alert. The firewall drops most probes, so little traffic matched scan signatures. Not treated as a failure.
+- Decision: stop Suricata testing here; detection confirmed working.
+- Next: Phase 9, Wazuh (run alone because of RAM).

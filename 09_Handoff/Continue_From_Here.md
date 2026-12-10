@@ -71,3 +71,13 @@ Phase 2 in progress.
 - Power Off VMs, never Save State.
 - No passwords or keys in project files or on GitHub.
 - Run only one or two VMs at a time (7.9 GB RAM).
+
+
+## Current state
+- Firewall rules (LAN, OPT1) done; Wireshark capture analysed.
+- Suricata installed on pfSense, IDS mode on LAN, alerts working.
+
+## Next steps
+1. Phase 9: Wazuh. Plan RAM first: run Wazuh alone, other VMs off.
+2. Disable IPv6 allow-all on LAN (low priority).
+3. Save LAN/OPT1/Suricata screenshots to 08_Screenshots.
