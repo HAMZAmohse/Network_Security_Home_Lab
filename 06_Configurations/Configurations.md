@@ -5,7 +5,7 @@ Settings of every device in the lab. No passwords, keys or tokens are stored her
 Firewall rule lists are in `04_Progress/Progress.md`; results and screenshots are in `08_Screenshots/`.
 
 ## Host
-
+- Dell Latitude E5470, Intel Core i7-6820HQ (4 cores / 8 threads).
 - Windows laptop running Oracle VirtualBox 7.2.x, 7.9 GB RAM (the main constraint of the project).
 - Windows itself runs on top of a hypervisor (WSL2 and VBS), so VirtualBox can be slower than usual.
 - VM disk files are kept outside the Git folder (D:\VirtualBox_VMs). Disk images and ISOs are excluded by .gitignore.
