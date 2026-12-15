@@ -1,83 +1,60 @@
 # Continue From Here
 
+Last updated: 15 Dec 2026
+
 ## Project
 Network Security Home Lab (portfolio project).
-Repo: github.com/HAMZAmohse/Network_Security_Home_Lab (branch: main).
-Treat the repo files as the source of truth. Do not restart the project or create a new roadmap.
+Repo: github.com/HAMZAmohse/Network_Security_Home_Lab (branch: main). The repo is public; files can be read from raw.githubusercontent.com.
+Treat the repo files as the source of truth. Do not restart the project or create a new roadmap (see 03_Roadmap/Roadmap.md for phases and status).
 
-## Working rules
-- Work step by step. Explain what each command does before the user runs it.
-- Verify each important step's output before moving on. Do not assume completed work.
-- The user learns by doing. He is comfortable with general networking but new to firewalls, VLAN implementation and security tools. For each step explain: the idea (simple example), what we do, why it matters, how to verify.
-- Reply in simple Arabic. Keep English terms minimal; put commands and technical names on their own lines or in code blocks, not inside Arabic sentences.
+## Working rules (how the user wants to be helped)
+- Work step by step: one step at a time. Explain the idea first (simple example), then the command, then how to verify.
+- Never assume a step worked. Ask for a screenshot or command output and say plainly when evidence is missing.
+- Reply in simple Arabic. Put commands, button names and English terms on their own lines or in code blocks, not inside Arabic sentences. Avoid heavy technical wording.
+- Project documentation is written in English. Give ready-to-paste text and say exactly which file it goes in.
+- The user works inside VirtualBox VMs with no copy/paste, so keep commands short and warn about typos (past errors were typing mistakes: a space before @, a missing -p or timeout value, upper/lower case).
+- Be honest in portfolio material: do not claim anything that was not done (see Wazuh below).
 - Never store passwords, keys, recovery codes or secrets in the project or in Git.
 
-## Current machine
-Dell Latitude E5470 (new laptop).
+## Machine
+Dell Latitude E5470.
 - CPU: Intel Core i7-6820HQ, 4 cores / 8 threads.
-- RAM: 7.9 GB (both slots used, 2 x 4 GB). The user decided NOT to upgrade RAM. RAM is the main constraint of this project.
-- Storage: D: ~139 GB free (VMs and project live here), C: ~29 GB free.
-- Virtualization: enabled in BIOS (Task Manager shows Enabled).
-- Installed and verified: Git, VS Code, Oracle VirtualBox. An empty test VM started successfully.
-- Project location: D:\Network_Security_Home_Lab (cloned from GitHub).
-- VM folder: D:\VirtualBox_VMs (outside the project folder, never committed).
+- RAM: 7.9 GB. The user decided not to upgrade. RAM is the main constraint of the project.
+- Storage: D: holds the project and the VMs (D:\VirtualBox_VMs, outside Git).
+- Software: Oracle VirtualBox 7.2.x, Git, VS Code, Wireshark (Windows).
+- Windows itself runs on a hypervisor (WSL2/VBS), so VirtualBox may be slower.
 
 ## Status
-Phase 1 (Foundations) is complete:
-- Git and GitHub working.
-- Platform decision: VirtualBox.
-- IP and VLAN plan written in 02_Lab_Design/Topology.md.
-- Project migrated from the old laptop to this one. The old laptop is being sold and is no longer needed.
+Phases 1-7 done, Phase 8 (Wazuh) deferred, Phase 9 not started, Phase 10 (portfolio) in progress.
+- Firewall: pfSense with LAN (10.20.10.0/24) and OPT1 (10.20.20.0/24), rules tested, both "allow all" rules disabled (not deleted).
+- Wireshark: capture taken on pfSense LAN and analysed on Windows (allowed vs blocked traffic).
+- Suricata: running on pfSense LAN in IDS mode, alerts visible (informational). An nmap scan produced no scan alert; recorded as a limit.
+- Wazuh: NOT installed. The all-in-one installer froze once at the indexer step on wazuh-srv (10.20.20.20) and was not retried. Never describe Wazuh as used or working.
+- Documentation tidied on 15 Dec 2026: README, Roadmap, Progress, Commands, Configurations, Problems_and_Solutions, Screenshots index.
 
-No real lab component is installed yet (no pfSense, no VMs for the lab).
-## Status (updated)
-Phase 2 in progress.
-- pfsense-fw (pfSense CE 2.9.0) installed and running, 3 interfaces assigned (see Topology.md).
-- ubuntu-srv (Ubuntu Server 26.04.1) installed manually, static 10.20.20.10/24 on lab-vlan20.
-- Verified: ARP from ubuntu-srv sees pfSense (10.20.20.1, em2 MAC). ICMP ping gets 100% loss; probable cause is no allow rule on OPT1 (NOT yet confirmed).
-- Windows 10 client abandoned (too heavy for 7.9 GB RAM). Client is now Xubuntu 26.04 (ISO downloaded, VM not created yet).
-- ISO files are in D:\VirtualBox_VMs (not in Git). Windows.iso and the win10-client VM may still exist and can be deleted.
-## RAM planning (7.9 GB host)
-- Windows host needs about 3.5 to 4 GB.
-- Planned VM sizes: pfSense 1 GB, Ubuntu Server 1 GB, Windows Client 2 GB.
-- Wazuh needs about 4 GB: deploy it in its own phase with other VMs shut down.
-- These are estimates. Measure real usage once the VMs run.
-- The user keeps the project design unchanged; only VM sizing and which VMs run together adapt to the RAM.
+## VMs
+- pfsense-fw: pfSense CE 2.9.0 (WAN NAT, LAN lab-vlan10, OPT1 lab-vlan20).
+- ubuntu-srv: Ubuntu Server, 10.20.20.10, SSH enabled, DNS 10.20.20.1.
+- client-xubuntu: Xubuntu Live session, DHCP 10.20.10.100. Installed tools (curl, nmap) vanish after every reboot.
+- wazuh-srv: Ubuntu Server, 10.20.20.20, Wazuh install incomplete.
+- Keep only one to three VMs running. Power Off, never Save State.
+- ubuntu-srv console sometimes stops showing typed text; use SSH from the client instead.
 
-## Next step
-1. Power on pfsense-fw only, then create and start the Xubuntu client on lab-vlan10 (keep ubuntu-srv powered off to save RAM).
-2. Open https://10.20.10.1 from the client; change the default pfSense admin password at first login.
-3. Check the LAN DHCP range; add an allow rule on OPT1; power on ubuntu-srv and re-test the ping.
-4. Document with screenshots in 08_Screenshots, then commit.
+## Open items
+- IPv6 "allow all" rule on LAN is still active (lab has no IPv6).
+- Clean up wazuh-srv (sudo bash ./wazuh-install.sh -u, or delete the VM).
+- Optional: delete client10-win VM and the Windows ISO (about 5 GB).
+- Optional: install Xubuntu to disk so tools persist.
+- 184 updates pending on ubuntu-srv.
+- Publish the LinkedIn post (honest wording about Wazuh and the Suricata scan limit).
+
+## Next steps
+1. Finish the portfolio: check README, publish the LinkedIn post.
+2. Phase 9: safe detection scenarios, only if the user wants them.
+3. Wazuh later, on a machine with more RAM (the VM alone needs about 8 GB), then agents on the server and client.
+
 ## Notes
-- VLAN 10 and VLAN 20 are implemented as two separate VirtualBox Internal Networks, not real 802.1Q tagging. This is documented in Topology.md.
-- Home network is 192.168.100.0/24 and must not be reused in the lab.
-- A previous test VM on the old laptop used the default unattended install (user vboxuser). Never reuse that approach for lab VMs; install manually with proper passwords that are not stored in the project.
-
-
-## Current state (22 Nov 2026)
-- pfSense, client-xubuntu and ubuntu-srv are running.
-- LAN and OPT1 firewall rules are finished and tested (IPv4).
-- Both "allow all" rules (LAN default, OPT1 temp) are disabled, not deleted.
-- ubuntu-srv uses 10.20.20.1 as DNS; SSH is enabled.
-
-## Next steps
-1. Disable the IPv6 allow-all rule on LAN (low priority).
-2. Save LAN and OPT1 rule screenshots to 08_Screenshots.
-3. Wireshark: observe SSH, DNS and blocked traffic.
-4. Suricata, then Wazuh (run Wazuh alone because of RAM).
-
-## Reminders
-- Power Off VMs, never Save State.
-- No passwords or keys in project files or on GitHub.
-- Run only one or two VMs at a time (7.9 GB RAM).
-
-
-## Current state
-- Firewall rules (LAN, OPT1) done; Wireshark capture analysed.
-- Suricata installed on pfSense, IDS mode on LAN, alerts working.
-
-## Next steps
-1. Phase 9: Wazuh. Plan RAM first: run Wazuh alone, other VMs off.
-2. Disable IPv6 allow-all on LAN (low priority).
-3. Save LAN/OPT1/Suricata screenshots to 08_Screenshots.
+- VLAN 10 and VLAN 20 are two separate VirtualBox Internal Networks, not real 802.1Q tagging (documented in Topology.md).
+- The home network (192.168.100.0/24) must not be used inside the lab.
+- Do not use VirtualBox unattended install for lab VMs (default known account); install manually.
+- Packet captures (.pcap), VM disks and ISOs must not be committed.
