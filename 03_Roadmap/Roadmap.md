@@ -40,8 +40,7 @@ Status key: DONE = implemented, tested and documented | PARTIAL = done with limi
 - Limit: an nmap SYN scan produced no scan alert
 
 ## Phase 8 - SIEM (Wazuh): DEFERRED
-- Install attempted on a dedicated VM; it froze twice at the indexer step
-- Reason: the host RAM (7.9 GB) is below the recommended 8 GB for the Wazuh VM alone
+- Install attempted on a dedicated VM; it froze once at the indexer step and was not retried- Reason: the host RAM (7.9 GB) is below the recommended 8 GB for the Wazuh VM alone
 - Plan: run on a larger machine, then add agents on the server and client
 
 ## Phase 9 - Scenarios: TODO
