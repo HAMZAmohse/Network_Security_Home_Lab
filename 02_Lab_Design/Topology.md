@@ -1,99 +1,76 @@
-# Initial Topology
+# Topology
+
+Final diagram: `08_Screenshots/06-network-diagram.png`
+
+![Network diagram](../08_Screenshots/06-network-diagram.png)
 
 ```text
-                         INTERNET
-                             |
-                             v
-                      +-------------+
-                      |   pfSense   |
-                      |  Firewall   |
-                      +------+------+
-                             |
-                  +----------+----------+
-                  |                     |
-               VLAN 10                VLAN 20
-             Internal LAN             Servers
-                  |                     |
-             +----+----+           +----+------+
-             | Windows |           |  Ubuntu   |
-             | Client  |           |  Server   |
-             +---------+           +-----------+
-                                       |
-                              +--------+--------+
-                              |                 |
-                         +----v----+       +----v----+
-                         | Suricata|       |  Wazuh  |
-                         | IDS/IPS |       |   SIEM  |
-                         +---------+       +---------+
+                 INTERNET (VirtualBox NAT)
+                            |
+                  WAN em0  10.0.2.15
+                  +-------------------+
+                  |      pfSense      |
+                  |     Firewall      |
+                  | + Suricata (IDS)  |   on LAN, alert only
+                  +---+-----------+---+
+        LAN em1 10.20.10.1     OPT1 em2 10.20.20.1
+                    |               |
+              lab-vlan10       lab-vlan20
+             10.20.10.0/24    10.20.20.0/24
+                    |               |
+            client-xubuntu     ubuntu-srv   10.20.20.10
+            10.20.10.100       wazuh-srv    10.20.20.20 (install not completed)
 ```
 
-## Important design note
-Suricata and Wazuh will not necessarily sit literally in-line after the Windows client. Their final placement will be decided during implementation based on the virtualization design and available hardware.
+## Design notes
+- Suricata runs as a pfSense package on the LAN interface (IDS mode, no blocking), not on a separate VM.
+- Wazuh was planned on its own VM in the server network. The install did not complete (RAM), so it is deferred.
+- VLAN 10 and VLAN 20 are two separate VirtualBox Internal Networks (lab-vlan10, lab-vlan20), each attached to its own pfSense adapter. This isolates the segments reliably but does not use 802.1Q tagging. Real tagging may be added later.
+- The home network (192.168.100.0/24) is intentionally not reused in the lab.
 
-
-## Host resources and platform decision
+## Host and platform
 
 | Item | Value |
 |---|---|
 | Host | Dell Latitude E5470 |
 | CPU | Intel Core i7-6820HQ, 4 cores / 8 threads |
-| RAM | 7.9 GB |
-| Free storage (D:) | ~139 GB |
-| Platform | Oracle VirtualBox |
-- Firewall: pfSense CE 2.9.0 (chosen at the Netgate Installer prompt). LAN DHCP range not yet verified against 10.20.10.0/24.
+| RAM | 7.9 GB (the main constraint) |
+| Storage | D: holds the VMs and the project |
+| Platform | Oracle VirtualBox 7.2.x |
+| Firewall | pfSense CE 2.9.0 (Netgate Installer) |
 
-### Initial VM sizing (planned, to be validated)
-| VM | RAM | vCPU |
-|---|---|---|
-| pfSense | 1 GB | 1 |
-| Ubuntu Server | 2 GB | 1-2 |
-| Windows Client | 3-4 GB | 2 |
-| Wazuh (later phase) | ~4 GB | 2 |
+Windows runs on a hypervisor (VBS active, Virtual Machine Platform enabled for WSL2), so VirtualBox may run slower. Nothing was changed on the host.
 
-### Constraints
-- RAM and 4 threads limit how many VMs run at once.
-- Virtual disks will be dynamically allocated to preserve D: space.
-- Wazuh will be deployed in its own phase, with unused VMs shut down.
-- Suricata placement (pfSense package vs. Ubuntu) is decided during implementation.
-
-### Host virtualization state (checked)
-- A hypervisor is already active on the host (VBS running; Virtual Machine Platform enabled for WSL2).
-- Hyper-V, Windows Hypervisor Platform, and Windows Sandbox are disabled.
-- VirtualBox is expected to run in its Hyper-V-compatible mode, which may be slower.
-- Decision: change nothing on the host yet. Validate real performance when the first VM is created in Phase 2, then decide.
-
-## IP and VLAN plan (Phase 1)
+## IP and VLAN plan
 
 | Network | Subnet | Gateway | Hosts |
 |---|---|---|---|
-| WAN (VirtualBox NAT) | 10.0.2.0/24 | VirtualBox default | pfSense |
-| VLAN 10 - Internal LAN | 10.20.10.0/24 | 10.20.10.1 (pfSense) | Windows Client 10.20.10.10 |
-| VLAN 20 - Servers | 10.20.20.0/24 | 10.20.20.1 (pfSense) | Ubuntu Server 10.20.20.10, Wazuh 10.20.20.20 (later) |
+| WAN (VirtualBox NAT) | 10.0.2.0/24 | VirtualBox default | pfSense (10.0.2.15) |
+| Staff (LAN, lab-vlan10) | 10.20.10.0/24 | 10.20.10.1 (pfSense) | client-xubuntu 10.20.10.100 (DHCP, range starts at .100) |
+| Servers (OPT1, lab-vlan20) | 10.20.20.0/24 | 10.20.20.1 (pfSense) | ubuntu-srv 10.20.20.10, wazuh-srv 10.20.20.20 |
 
-Host LAN is 192.168.100.0/24 and is intentionally not reused.
+## Firewall policy (implemented and tested, IPv4)
 
-### Segmentation approach
-VLAN 10 and VLAN 20 are implemented as two separate VirtualBox Internal Networks (lab-vlan10, lab-vlan20), each attached to its own pfSense adapter. This isolates segments reliably but does not use 802.1Q tagging. Real tagging may be added later.
-
-### Initial firewall policy (to be tested)
 | From -> To | Decision |
 |---|---|
-| VLAN 10 -> VLAN 20 | Allow only SSH (22), HTTP/HTTPS (80/443), ICMP |
-| VLAN 20 -> VLAN 10 | Deny new connections |
-| VLAN 10/20 -> Internet | Allow DNS, HTTP/HTTPS |
-| Internet -> inside | Deny |
+| Staff -> Servers | Allow only SSH (22), HTTP (80), HTTPS (443), ICMP; block the rest |
+| Servers -> Staff | Block |
+| Staff and Servers -> Internet | Allow DNS (to pfSense) and HTTP/HTTPS only |
+| Internet -> inside | Block |
 
-## Implemented state (as built)
+The exact rules and test results are in `04_Progress/Progress.md`.
+
+## As-built VMs
+
 | VM | OS | RAM | vCPU | Disk | Network |
 |---|---|---|---|---|---|
-| pfsense-fw | pfSense CE 2.9.0 | 1024 MB | 2 | 16 GB | em0 NAT (WAN, DHCP 10.0.2.15), em1 lab-vlan10 (10.20.10.1/24), em2 lab-vlan20 (10.20.20.1/24) |
-| ubuntu-srv | Ubuntu Server 26.04.1 LTS | 1024 MB | 1 | 15 GB | enp0s3 lab-vlan20, static 10.20.20.10/24 |
-| client | Xubuntu 26.04 (planned) | ~2048 MB | 2 | TBD | lab-vlan10, DHCP from pfSense |
+| pfsense-fw | pfSense CE 2.9.0 | 1024 MB | 2 | 16 GB | em0 NAT, em1 lab-vlan10, em2 lab-vlan20 |
+| ubuntu-srv | Ubuntu Server 26.04.1 LTS | 1024 MB | 1 | 15 GB | lab-vlan20, static 10.20.20.10/24 |
+| client-xubuntu | Xubuntu 26.04.1 (Live session) | 2048 MB | 2 | not installed to disk | lab-vlan10, DHCP |
+| wazuh-srv | Ubuntu Server | about 4.4 GB visible | 2 | LVM | lab-vlan20, static 10.20.20.20/24 (install incomplete) |
 
-### Changes from the original plan
-- Client changed from Windows 10 to Xubuntu: the Windows 10 installation stayed at 2% on a host with 7.9 GB RAM (memory at ~89%).
-- Host is a Dell Latitude E5470 (i7-6820HQ, 7.9 GB RAM). VMs are not run all together; ubuntu-srv is powered off while the client runs.
-
-### Open points
-- LAN DHCP range on pfSense not yet verified (installer default was 192.168.1.100-199; intended 10.20.10.100-199).
-- Hypothesis (not yet confirmed): the ping to 10.20.20.1 fails because OPT1 has no allow rule. To be checked in the pfSense web UI.
+## Changes from the original plan
+- Client changed from Windows 10 to Xubuntu: the Windows 10 install stalled at 2% on a 7.9 GB host (memory at about 89%).
+- Suricata placed on pfSense instead of a separate Ubuntu VM (saves RAM).
+- Wazuh deferred (needs about 8 GB RAM for the VM alone).
+- VMs are not run all together because of RAM.
